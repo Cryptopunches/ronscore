@@ -204,7 +204,7 @@ function Header({ liveBlock, mode, setMode, ronPrice }) {
   const navigate = useNavigate();
   return (
     <header className="relative z-20 border-b" style={{ borderColor:"var(--line)" }}>
-      <div className="max-w-[1180px] mx-auto px-6 h-14 flex items-center justify-between">
+      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
         <button onClick={() => { navigate("/"); setMode("single"); }} className="flex items-center gap-3">
           <div className="relative w-8 h-8 rounded-lg grid place-items-center font-display font-bold text-[15px]"
             style={{ background:"linear-gradient(135deg, var(--accent), color-mix(in oklch, var(--accent) 50%, black))", color:"#0b0d12" }}>
@@ -219,14 +219,15 @@ function Header({ liveBlock, mode, setMode, ronPrice }) {
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex chip rounded-lg p-0.5 text-[11.5px]">
+          <div className="flex chip rounded-lg p-0.5 text-[11.5px]">
             {["single","compare"].map(m => (
               <button key={m} type="button" onClick={() => { setMode(m); navigate("/"); }}
-                className="px-3 py-1.5 rounded-md font-mono transition capitalize"
+                className="px-2.5 sm:px-3 py-1.5 rounded-md font-mono transition capitalize"
                 style={ m === mode
                   ? { background:"var(--accent)", color:"#0b0d12", fontWeight:600 }
                   : { color:"var(--fg-dim)" }}>
-                {m === "compare" ? "⇌ Compare" : "Score"}
+                {m === "compare" ? "⇌" : "Score"}
+                <span className="hidden sm:inline">{m === "compare" ? " Compare" : ""}</span>
               </button>
             ))}
           </div>
@@ -268,7 +269,7 @@ function Hero({ value, setValue, value2, setValue2, win, setWin, loading, loadin
       <div className="absolute inset-0 aurora pointer-events-none"/>
       <div className="absolute inset-0 scanline pointer-events-none mix-blend-overlay"/>
 
-      <div className="relative max-w-[1180px] mx-auto px-6 pt-16 pb-10 text-center">
+      <div className="relative max-w-[1180px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-8 sm:pb-10 text-center">
         <div className="inline-flex items-center gap-2 chip rounded-full px-3 py-1 text-[11px] font-mono" style={{ color:"var(--fg-dim)" }}>
           <span className="w-1.5 h-1.5 rounded-full pulse-dot" style={{ background:"var(--accent)" }}/>
           Proof of Distribution · 6 metrics · weighted scoring
@@ -307,7 +308,7 @@ function Hero({ value, setValue, value2, setValue2, win, setWin, loading, loadin
               </div>
               <NameResolverHint value={value2} onResolved={setResolved2}/>
               <div className="flex items-center gap-2 pt-1">
-                <div className="hidden sm:flex chip rounded-lg p-0.5 text-[11.5px] mr-1.5">
+                <div className="flex chip rounded-lg p-0.5 text-[11.5px] mr-1.5">
                   {["7d","14d","30d"].map(w => (
                     <button key={w} type="button" onClick={() => setWin(w)}
                       className="px-2.5 py-1.5 rounded-md font-mono transition"
@@ -329,8 +330,8 @@ function Hero({ value, setValue, value2, setValue2, win, setWin, loading, loadin
                 style={{ boxShadow:"0 30px 80px -40px var(--accent-glow)" }}>
                 <div className="pl-3 pr-1 text-[11px] font-mono" style={{ color:"var(--fg-mute)" }}>0x</div>
                 <input value={value} onChange={e => setValue(e.target.value)}
-                  placeholder="paste a wallet address or name.eth"
-                  className="flex-1 bg-transparent outline-none font-mono text-[13.5px] py-3 placeholder:opacity-50"
+                  placeholder="wallet address or name.eth"
+                  className="flex-1 bg-transparent outline-none font-mono text-[13px] py-3 placeholder:opacity-50 min-w-0"
                   style={{ color:"var(--fg)" }}/>
                 <div className="hidden sm:flex chip rounded-lg p-0.5 text-[11.5px] mr-1.5">
                   {["7d","14d","30d"].map(w => (
@@ -342,12 +343,22 @@ function Hero({ value, setValue, value2, setValue2, win, setWin, loading, loadin
                   ))}
                 </div>
                 <button type="submit" disabled={loading || !value.trim()}
-                  className="rounded-xl px-5 py-2.5 text-[13px] font-semibold transition active:scale-[.98] disabled:opacity-60"
+                  className="rounded-xl px-4 sm:px-5 py-2.5 text-[13px] font-semibold transition active:scale-[.98] disabled:opacity-60 shrink-0"
                   style={{ background:"var(--accent)", color:"#0b0d12" }}>
-                  {loading ? "Scoring…" : "Get Score →"}
+                  {loading ? "…" : "→"}
+                  <span className="hidden sm:inline">{loading ? "Scoring" : " Get Score"}</span>
                 </button>
               </div>
               <NameResolverHint value={value} onResolved={setResolved}/>
+              <div className="flex sm:hidden chip rounded-lg p-0.5 text-[11.5px] mt-2">
+                {["7d","14d","30d"].map(w => (
+                  <button key={w} type="button" onClick={() => setWin(w)}
+                    className="flex-1 py-2 rounded-md font-mono transition"
+                    style={ w === win ? { background:"var(--accent)", color:"#0b0d12", fontWeight:600 } : { color:"var(--fg-dim)" }}>
+                    {w}
+                  </button>
+                ))}
+              </div>
             </>
           )}
 
@@ -402,8 +413,8 @@ function RadialGauge({ score, animate, compact = false }) {
   const t = tier(score);
   const ticks = compact ? 40 : 60;
   return (
-    <div className="relative" style={{ width:size, height:size }}>
-      <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0">
+    <div className="relative w-full mx-auto" style={{ maxWidth:size, aspectRatio:"1/1" }}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 w-full h-full">
         <defs>
           <linearGradient id={`gauge-grad-${compact}`} x1="0" x2="1">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity=".95"/>
@@ -944,7 +955,7 @@ function WhatItTakes({ currentScore, ronPrice }) {
           {METRICS.map(m => (
             <div key={m.key} className="flex items-center gap-3">
               <MetricIcon kind={m.key}/>
-              <div className="text-[12px] font-semibold w-28 shrink-0" style={{ color:"var(--fg-dim)" }}>{m.label}</div>
+              <div className="text-[11px] sm:text-[12px] font-semibold w-20 sm:w-28 shrink-0" style={{ color:"var(--fg-dim)" }}>{m.label}</div>
               <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background:"oklch(0.28 0.02 260)" }}>
                 <div className="h-full rounded-full" style={{
                   width:`${Math.min(100, frac*100)}%`,
@@ -1060,8 +1071,8 @@ function RewardProjection({ score, scoreB, ronPrice }) {
 // ── Loading Shell ─────────────────────────────────────────────────────────────
 function LoadingShell({ double = false }) {
   return (
-    <div className="max-w-[1180px] mx-auto px-6 pb-24">
-      <div className={`grid gap-6 ${double ? "md:grid-cols-2" : "lg:grid-cols-[420px_1fr]"}`}>
+    <div className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-24">
+      <div className={`grid gap-4 sm:gap-6 ${double ? "md:grid-cols-2" : "lg:grid-cols-[420px_1fr]"}`}>
         {Array.from({ length: double ? 2 : 1 }).map((_, i) => (
           <div key={i} className="card p-8 grid place-items-center min-h-[420px] relative overflow-hidden">
             <div className="absolute inset-0 shimmer opacity-60"/>
@@ -1091,7 +1102,7 @@ function LoadingShell({ double = false }) {
 // ── Error Banner ──────────────────────────────────────────────────────────────
 function ErrorBanner({ message, onDismiss }) {
   return (
-    <div className="max-w-[1180px] mx-auto px-6 pb-8">
+    <div className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-8">
       <div className="card-inset p-4 flex items-start gap-3" style={{ borderColor:"oklch(.74 .18 25 / .6)" }}>
         <span className="text-[11px] font-mono px-1.5 py-0.5 rounded" style={{ background:"oklch(.74 .18 25 / .2)", color:"oklch(.78 .18 25)" }}>!</span>
         <div className="flex-1">
@@ -1107,7 +1118,7 @@ function ErrorBanner({ message, onDismiss }) {
 // ── Empty Hint ────────────────────────────────────────────────────────────────
 function EmptyHint() {
   return (
-    <div className="max-w-[1180px] mx-auto px-6 pb-24">
+    <div className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-24">
       <div className="grid md:grid-cols-3 gap-3">
         {[
           { h:"6 metrics", d:"NFT, DEX, contracts, gas, active + new users — each weighted per PoD." },
@@ -1130,8 +1141,8 @@ function ResultPane({ result, win, onReset, ronPrice }) {
   const { addr, data } = result;
   const navigate = useNavigate();
   return (
-    <div className="max-w-[1180px] mx-auto px-6 pb-24">
-      <div className="grid lg:grid-cols-[420px_1fr] gap-6">
+    <div className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-24">
+      <div className="grid lg:grid-cols-[420px_1fr] gap-4 sm:gap-6">
         <div className="space-y-4">
           <div className="card p-6 relative overflow-hidden rise glow-ring">
             <div className="absolute inset-0 grid-bg opacity-50 pointer-events-none"/>
@@ -1188,7 +1199,7 @@ function ComparePane({ resultA, resultB, win, onReset }) {
   const winsB = METRICS.filter(m => (resultB.data.pct[m.key] || 0) > (resultA.data.pct[m.key] || 0)).length;
 
   return (
-    <div className="max-w-[1180px] mx-auto px-6 pb-24">
+    <div className="max-w-[1180px] mx-auto px-4 sm:px-6 pb-24">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <div className="text-[10.5px] font-mono uppercase tracking-[.18em]" style={{ color:"var(--fg-mute)" }}>side-by-side comparison · {win}</div>
